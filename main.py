@@ -167,3 +167,15 @@ def get_meals(
         ]
 
     return filtered_meals
+
+
+@app.get("/meals/{meal_id}", response_model=MealResponse)
+def get_meal(meal_id: int):
+    for meal in meals:
+        if meal["id"] == meal_id:
+            return meal
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Meal with ID {meal_id} not found",
+    )
