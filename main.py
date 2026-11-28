@@ -1,7 +1,6 @@
 from fastapi import FastAPI, HTTPException, status, Query
 from pydantic import BaseModel, Field, EmailStr
 
-
 # Meal models
 class MealCreate(BaseModel):
     name: str = Field(min_length=2)
@@ -77,10 +76,52 @@ app = FastAPI(
     version="1.0.0",
 )
 
-meals = []
+meals = [
+    {
+        "id": 1,
+        "name": "Jollof Rice",
+        "description": "Smoky Nigerian jollof rice served with spicy sauce",
+        "price": 5000,
+        "category": "local",
+        "is_available": True,
+    },
+    {
+        "id": 2,
+        "name": "Fried Rice",
+        "description": "Nigerian fried rice with mixed vegetables",
+        "price": 5500,
+        "category": "local",
+        "is_available": True,
+    },
+    {
+        "id": 3,
+        "name": "Chicken Burger",
+        "description": "Grilled chicken burger with lettuce and cheese",
+        "price": 7500,
+        "category": "continental",
+        "is_available": True,
+    },
+    {
+        "id": 4,
+        "name": "Meat Pie",
+        "description": "Freshly baked Nigerian meat pie",
+        "price": 1500,
+        "category": "snacks",
+        "is_available": False,
+    },
+    {
+        "id": 5,
+        "name": "Pounded Yam and Egusi",
+        "description": "Traditional pounded yam served with rich egusi soup",
+        "price": 6500,
+        "category": "local",
+        "is_available": True,
+    },
+]
+
 orders = []
 
-meal_id_counter = 1
+meal_id_counter = 6
 order_id_counter = 1
 
 
@@ -97,3 +138,32 @@ def read_health():
     return {
         "status": "healthy",
     }
+
+
+@app.get("/meals", response_model=list[MealResponse])
+def get_meals(
+    category: str | None = None,
+    is_available: bool | None = None,
+    search: str | None = None,
+):
+    filtered_meals = meals
+
+    if category:
+        filtered_meals = [
+            meal for meal in filtered_meals
+            if meal["category"].lower() == category.lower()
+        ]
+
+    if is_available is not None:
+        filtered_meals = [
+            meal for meal in filtered_meals
+            if meal["is_available"] == is_available
+        ]
+
+    if search:
+        filtered_meals = [
+            meal for meal in filtered_meals
+            if search.lower() in meal["name"].lower()
+        ]
+
+    return filtered_meals
