@@ -179,3 +179,21 @@ def get_meal(meal_id: int):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Meal with ID {meal_id} not found",
     )
+
+
+@app.post("/meals",
+    response_model=MealResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_meal(meal: MealCreate):
+    global meal_id_counter
+
+    new_meal = {
+        "id": meal_id_counter,
+        **meal.model_dump(),
+    }
+
+    meals.append(new_meal)
+    meal_id_counter += 1
+
+    return new_meal
