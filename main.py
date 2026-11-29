@@ -211,3 +211,19 @@ def update_meal(meal_id: int, updated_meal: MealUpdate):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Meal with ID {meal_id} not found",
     )
+
+
+@app.delete(
+    "/meals/{meal_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_meal(meal_id: int):
+    for index, meal in enumerate(meals):
+        if meal["id"] == meal_id:
+            meals.pop(index)
+            return
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Meal with ID {meal_id} not found",
+    )
