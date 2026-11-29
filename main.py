@@ -278,3 +278,15 @@ def create_order(order: OrderCreate):
 @app.get("/orders", response_model=list[OrderResponse])
 def get_orders():
     return orders
+
+
+@app.get("/orders/{order_id}", response_model=OrderResponse)
+def get_order(order_id: int):
+    for order in orders:
+        if order["order_id"] == order_id:
+            return order
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Order with ID {order_id} not found",
+    )
