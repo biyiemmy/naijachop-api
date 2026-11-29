@@ -340,7 +340,7 @@ def update_order(order_id: int, updated_order: OrderUpdate):
 
                 total_amount += meal["price"] * item.quantity
 
-            order.update(updated_order.model_dump(exclude={"status"}))
+            order.update(updated_order.model_dump())
             order["total_amount"] = total_amount
 
             return order
