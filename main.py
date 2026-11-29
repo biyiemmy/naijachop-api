@@ -330,3 +330,17 @@ def update_order(order_id: int, updated_order: OrderUpdate):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Order with ID {order_id} not found",
     )
+
+
+
+@app.delete("/orders/{order_id}", response_model=OrderResponse)
+def cancel_order(order_id: int):
+    for order in orders:
+        if order["order_id"] == order_id:
+            order["status"] = "cancelled"
+            return order
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Order with ID {order_id} not found",
+    )
