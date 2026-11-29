@@ -290,3 +290,43 @@ def get_order(order_id: int):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Order with ID {order_id} not found",
     )
+
+
+@app.put("/orders/{order_id}", response_model=OrderResponse)
+def update_order(order_id: int, updated_order: OrderUpdate):
+    for order in orders:
+        if order["order_id"] == order_id:
+
+            total_amount = 0
+
+            for item in updated_order.items:
+                meal = None
+
+                for available_meal in meals:
+                    if available_meal["id"] == item.meal_id:
+                        meal = available_meal
+                        break
+
+                if meal is None:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail=f"Meal with ID {item.meal_id} not found",
+                    )
+
+                if not meal["is_available"]:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Meal '{meal['name']}' is currently unavailable",
+                    )
+
+                total_amount += meal["price"] * item.quantity
+
+            order.update(updated_order.model_dump(exclude={"status"}))
+            order["total_amount"] = total_amount
+
+            return order
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Order with ID {order_id} not found",
+    )
