@@ -275,9 +275,28 @@ def create_order(order: OrderCreate):
     return new_order
 
 
+
 @app.get("/orders", response_model=list[OrderResponse])
-def get_orders():
-    return orders
+def get_orders(
+    status: str | None = Query(default=None),
+    customer_email: EmailStr | None = Query(default=None),
+):
+    filtered_orders = orders
+
+    if status:
+        filtered_orders = [
+            order for order in filtered_orders
+            if order["status"].lower() == status.lower()
+        ]
+
+    if customer_email:
+        filtered_orders = [
+            order for order in filtered_orders
+            if order["customer"]["email"].lower() == customer_email.lower()
+        ]
+
+    return filtered_orders
+
 
 
 @app.get("/orders/{order_id}", response_model=OrderResponse)
