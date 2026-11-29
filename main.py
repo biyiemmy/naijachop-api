@@ -273,3 +273,8 @@ def create_order(order: OrderCreate):
     order_id_counter += 1
 
     return new_order
+
+
+@app.get("/orders", response_model=list[OrderResponse])
+def get_orders():
+    return orders
