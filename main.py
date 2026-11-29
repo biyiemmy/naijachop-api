@@ -197,3 +197,17 @@ def create_meal(meal: MealCreate):
     meal_id_counter += 1
 
     return new_meal
+
+
+
+@app.put("/meals/{meal_id}", response_model=MealResponse)
+def update_meal(meal_id: int, updated_meal: MealUpdate):
+    for meal in meals:
+        if meal["id"] == meal_id:
+            meal.update(updated_meal.model_dump())
+            return meal
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Meal with ID {meal_id} not found",
+    )
