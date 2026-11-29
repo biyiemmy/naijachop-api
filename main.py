@@ -227,3 +227,49 @@ def delete_meal(meal_id: int):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Meal with ID {meal_id} not found",
     )
+
+
+
+@app.post(
+    "/orders",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_order(order: OrderCreate):
+    global order_id_counter
+
+    total_amount = 0
+
+    for item in order.items:
+        meal = None
+
+        for available_meal in meals:
+            if available_meal["id"] == item.meal_id:
+                meal = available_meal
+                break
+
+        if meal is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Meal with ID {item.meal_id} not found",
+            )
+
+        if not meal["is_available"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Meal '{meal['name']}' is currently unavailable",
+            )
+
+        total_amount += meal["price"] * item.quantity
+
+    new_order = {
+        "order_id": order_id_counter,
+        **order.model_dump(),
+        "total_amount": total_amount,
+        "status": "pending",
+    }
+
+    orders.append(new_order)
+    order_id_counter += 1
+
+    return new_order
